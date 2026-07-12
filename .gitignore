@@ -1,3 +1,8 @@
+## project-specific
+nuitka-crash-report.xml
+build/
+dist/
+
 ### VisualStudioCode template
 .vscode/*
 !.vscode/settings.json
@@ -559,4 +564,3 @@ Icon
 Network Trash Folder
 Temporary Items
 .apdisk
-
