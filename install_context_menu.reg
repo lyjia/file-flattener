@@ -1,0 +1,17 @@
+Windows Registry Editor Version 5.00
+
+; Right-click on a folder
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell\FlattenFiles]
+@="Flatten files here..."
+"Icon"="imageres.dll,-5302"
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell\FlattenFiles\command]
+@="\"C:\\Path\\To\\pythonw.exe\" \"C:\\Path\\To\\flatten_files.pyw\" \"%1\""
+
+; Right-click on the background inside a folder
+[HKEY_CURRENT_USER\Software\Classes\Directory\Background\shell\FlattenFiles]
+@="Flatten files here..."
+"Icon"="imageres.dll,-5302"
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\Background\shell\FlattenFiles\command]
+@="\"C:\\Path\\To\\pythonw.exe\" \"C:\\Path\\To\\flatten_files.pyw\" \"%V\""
