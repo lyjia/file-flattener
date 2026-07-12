@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/recurseive-file-renamer.iml" filepath="$PROJECT_DIR$/.idea/recurseive-file-renamer.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/file-flattener.iml" filepath="$PROJECT_DIR$/.idea/file-flattener.iml" />
     </modules>
   </component>
 </project>
