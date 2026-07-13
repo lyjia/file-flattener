@@ -9,6 +9,7 @@ Usage: pythonw flatten_files.pyw ["C:\\path\\to\\folder"]
 import ctypes
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -371,10 +372,28 @@ class ResultsDialog(QDialog):
             self.table.setRowHidden(row, hide and not failed)
 
 
+def app_version() -> str:
+    try:
+        # Written by build.py, baked into binaries; absent in source checkouts.
+        from _version import VERSION  # pyright: ignore[reportMissingImports]
+        return VERSION
+    except ImportError:
+        pass
+    # Source run: latest tag + commits since + short hash (git describe format).
+    try:
+        return subprocess.check_output(
+            ["git", "describe", "--tags", "--always"],
+            cwd=Path(__file__).parent, text=True,
+            creationflags=subprocess.CREATE_NO_WINDOW).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
 def main() -> int:
     app = QApplication(sys.argv)
     app.setOrganizationName("Lyjia")
     app.setApplicationName("File Flattener")
+    app.setApplicationVersion(app_version())
     # Own AppUserModelID so the taskbar shows our icon instead of Python's
     # when running as a script. PNG loading is built into QtGui, no
     # imageformats plugin needed (the build excludes it).

@@ -1,4 +1,10 @@
-"""Build flatten_files.exe with Nuitka, then the NSIS installer: python build.py"""
+"""Build flatten_files.exe with Nuitka, then the NSIS installer: python build.py
+
+Version: $APP_VERSION if set (CI passes the git tag), else `git describe`.
+Written to _version.py so the compiled exe reports it.
+"""
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -33,11 +39,26 @@ CMD = [
 
 HERE = Path(__file__).parent
 
+
+def git_describe() -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "describe", "--tags", "--always"], cwd=HERE, text=True).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "0.0.0-dev"
+
+
+VERSION = (os.environ.get("APP_VERSION") or git_describe()).removeprefix("v")
+print(f"Building version {VERSION}")
+(HERE / "_version.py").write_text(f'VERSION = "{VERSION}"\n')
+if re.fullmatch(r"\d+(\.\d+){0,3}", VERSION):  # exe metadata needs numeric X.Y.Z.W
+    CMD.insert(-1, f"--product-version={VERSION}")
+
 rc = subprocess.call(CMD, cwd=HERE)
 if rc:
     sys.exit(rc)
 
 makensis = shutil.which("makensis") or r"C:\Program Files (x86)\NSIS\makensis.exe"
 if Path(makensis).exists():
-    sys.exit(subprocess.call([makensis, "installer.nsi"], cwd=HERE))
+    sys.exit(subprocess.call([makensis, f"/DVERSION={VERSION}", "installer.nsi"], cwd=HERE))
 print("makensis not found; skipping installer (install NSIS to build it)")

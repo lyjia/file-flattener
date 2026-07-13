@@ -3,6 +3,10 @@
 
 !include "MUI2.nsh"
 
+!ifndef VERSION
+  !define VERSION "dev"  ; build.py passes /DVERSION=<git tag or describe>
+!endif
+
 Name "File Flattener"
 OutFile "build\FileFlattenerSetup.exe"
 Unicode true
@@ -29,6 +33,7 @@ Section "File Flattener (required)" SecApp
   WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "File Flattener"
   WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "Lyjia"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\flatten_files.exe"
   WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoModify" 1

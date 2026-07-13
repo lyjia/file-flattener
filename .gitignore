@@ -1,4 +1,5 @@
 ## project-specific
+_version.py
 nuitka-crash-report.xml
 build/
 dist/
