@@ -25,6 +25,8 @@ CMD = [
     # following it costs ~8 MB of qt6network + OpenSSL DLLs
     "--nofollow-import-to=PySide6.QtNetwork",
     "--python-flag=no_docstrings",
+    "--windows-icon-from-ico=icon/file-flattener.png",
+    "--include-data-files=icon/file-flattener.png=icon/file-flattener.png",
     "flatten_files.pyw",
 ]
 

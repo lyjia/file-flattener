@@ -1,2 +1,3 @@
 pyside6
 nuitka[onefile]
+imageio  # build-time only: nuitka converts the .png exe icon with it

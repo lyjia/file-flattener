@@ -6,13 +6,14 @@ options, then a live progress window and a per-file results report.
 Usage: pythonw flatten_files.pyw ["C:\\path\\to\\folder"]
 """
 
+import ctypes
 import os
 import shutil
 import sys
 from pathlib import Path
 
 from PySide6.QtCore import QRegularExpression, QSettings, QThread, Signal
-from PySide6.QtGui import QColor, QRegularExpressionValidator
+from PySide6.QtGui import QColor, QIcon, QRegularExpressionValidator
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog,
     QDialogButtonBox, QFileDialog, QHBoxLayout, QHeaderView, QLabel,
@@ -374,6 +375,11 @@ def main() -> int:
     app = QApplication(sys.argv)
     app.setOrganizationName("Lyjia")
     app.setApplicationName("File Flattener")
+    # Own AppUserModelID so the taskbar shows our icon instead of Python's
+    # when running as a script. PNG loading is built into QtGui, no
+    # imageformats plugin needed (the build excludes it).
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Lyjia.FileFlattener")
+    app.setWindowIcon(QIcon(str(Path(__file__).parent / "icon" / "file-flattener.png")))
 
     initial, locked = "", False
     if len(sys.argv) > 1:
