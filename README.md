@@ -1,4 +1,5 @@
 # Recursive File Flattener
+![](https://github.com/lyjia/file-flattener/blob/master/icon/file-flattener.png?raw=true "File Flattener Logo")
 
 A small Windows GUI tool that moves (or copies) every file from a folder's
 subfolders up into the folder itself, prefixing each filename with its parent
