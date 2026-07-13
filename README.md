@@ -1,5 +1,5 @@
 # Recursive File Flattener
-![](https://github.com/lyjia/file-flattener/blob/master/icon/file-flattener.png?raw=true "File Flattener Logo")
+![](https://github.com/lyjia/file-flattener/blob/master/app/icon/file-flattener.png?raw=true "File Flattener Logo")
 
 A small Windows GUI tool that moves (or copies) every file from a folder's
 subfolders up into the folder itself, prefixing each filename with its parent
@@ -67,7 +67,7 @@ python -m venv .venv
 
 | File | Purpose |
 |------|---------|
-| `flatten_files.pyw` | The whole app: planning logic + Qt dialogs |
+| `app/flatten_files.pyw` | The whole app: planning logic + Qt dialogs |
 | `test_flatten.py` | Assert-based self-check of `plan_moves` |
 | `build.py` | Nuitka onefile build |
 | `install_context_menu.reg` | Explorer integration |

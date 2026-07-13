@@ -32,9 +32,11 @@ CMD = [
     # following it costs ~8 MB of qt6network + OpenSSL DLLs
     "--nofollow-import-to=PySide6.QtNetwork",
     "--python-flag=no_docstrings",
-    "--windows-icon-from-ico=icon/file-flattener.png",
-    "--include-data-files=icon/file-flattener.png=icon/file-flattener.png",
-    "flatten_files.pyw",
+    "--windows-icon-from-ico=app/icon/file-flattener.png",
+    # target stays icon/: onefile extracts next to __file__, matching app/icon
+    # relative to the source file
+    "--include-data-files=app/icon/file-flattener.png=icon/file-flattener.png",
+    "app/flatten_files.pyw",
 ]
 
 HERE = Path(__file__).parent
@@ -50,7 +52,7 @@ def git_describe() -> str:
 
 VERSION = (os.environ.get("APP_VERSION") or git_describe()).removeprefix("v")
 print(f"Building version {VERSION}")
-(HERE / "_version.py").write_text(f'VERSION = "{VERSION}"\n')
+(HERE / "app" / "_version.py").write_text(f'VERSION = "{VERSION}"\n')
 if re.fullmatch(r"\d+(\.\d+){0,3}", VERSION):  # exe metadata needs numeric X.Y.Z.W
     CMD.insert(-1, f"--product-version={VERSION}")
 
