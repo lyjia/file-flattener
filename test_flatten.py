@@ -6,6 +6,7 @@ from pathlib import Path
 
 spec = importlib.util.spec_from_file_location(
     "flatten_files", Path(__file__).parent / "flatten_files.pyw")
+assert spec is not None and spec.loader is not None
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 

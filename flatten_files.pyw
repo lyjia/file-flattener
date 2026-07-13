@@ -11,7 +11,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QRegularExpression, QThread, Signal
+from PySide6.QtCore import QRegularExpression, QSettings, QThread, Signal
 from PySide6.QtGui import QColor, QRegularExpressionValidator
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog,
@@ -81,6 +81,7 @@ class ConfirmDialog(QDialog):
     def __init__(self, initial_path: str = "", locked: bool = False):
         super().__init__()
         self.root: Path | None = None
+        self.locked = locked
         self.moves: list[tuple[Path, Path, bool]] = []
         self.setWindowTitle("Flatten files")
         self.resize(900, 600)
@@ -156,6 +157,11 @@ class ConfirmDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
 
+        # Restore before signals are connected so replan() below runs once.
+        # A CLI-supplied path (valid or a typo the user may fix) wins over
+        # the remembered one.
+        self._restore_settings(restore_path=not initial_path)
+
         # One handler for everything; connecting one button per pair avoids
         # double-firing on radio switches. The path replans on editingFinished,
         # not textChanged: a keystroke-valid prefix like "C:\" would otherwise
@@ -166,6 +172,38 @@ class ConfirmDialog(QDialog):
         self.collision_combo.currentIndexChanged.connect(self.replan)
         self.move_rb.toggled.connect(self.replan)
         self.replan()
+
+    def _restore_settings(self, restore_path: bool) -> None:
+        s = QSettings()
+        if restore_path:
+            saved = str(s.value("path", ""))
+            if saved and Path(saved).is_dir():
+                self.path_edit.setText(saved)
+        (self.full_rb if s.value("full_path", False, type=bool)
+         else self.parent_rb).setChecked(True)
+        self.sep_edit.setText(str(s.value("separator", DEFAULT_SEPARATOR)))
+        idx = s.value("collision", 0, type=int)
+        if isinstance(idx, int) and 0 <= idx < len(self.COLLISION_MODES):
+            self.collision_combo.setCurrentIndex(idx)
+        (self.copy_rb if s.value("copy", False, type=bool)
+         else self.move_rb).setChecked(True)
+        self.cleanup_box.setChecked(bool(s.value("cleanup", True, type=bool)))
+        geometry = s.value("geometry")
+        if geometry is not None:
+            self.restoreGeometry(geometry)
+
+    def done(self, result: int) -> None:
+        # Fires on OK, Cancel, and window close alike.
+        s = QSettings()
+        if not self.locked:  # a command-line path is not "most recent"
+            s.setValue("path", self.path_edit.text())
+        s.setValue("full_path", self.full_rb.isChecked())
+        s.setValue("separator", self.sep_edit.text())
+        s.setValue("collision", self.collision_combo.currentIndex())
+        s.setValue("copy", self.copy_rb.isChecked())
+        s.setValue("cleanup", self.cleanup_box.isChecked())
+        s.setValue("geometry", self.saveGeometry())
+        super().done(result)
 
     @property
     def collision_mode(self) -> str:
@@ -334,6 +372,8 @@ class ResultsDialog(QDialog):
 
 def main() -> int:
     app = QApplication(sys.argv)
+    app.setOrganizationName("Lyjia")
+    app.setApplicationName("File Flattener")
 
     initial, locked = "", False
     if len(sys.argv) > 1:

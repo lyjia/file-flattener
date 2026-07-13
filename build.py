@@ -20,6 +20,10 @@ CMD = [
     "--noinclude-qt-plugins=iconengines",
     "--noinclude-qt-plugins=imageformats",
     "--noinclude-qt-plugins=tls",
+    # PySide6/__init__.py imports QtNetwork inside a guarded openssl-dir check
+    # (try/except ImportError, and the dir never exists in standard wheels);
+    # following it costs ~8 MB of qt6network + OpenSSL DLLs
+    "--nofollow-import-to=PySide6.QtNetwork",
     "--python-flag=no_docstrings",
     "flatten_files.pyw",
 ]
