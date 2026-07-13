@@ -1,4 +1,5 @@
-"""Build flatten_files.exe with Nuitka: python build.py"""
+"""Build flatten_files.exe with Nuitka, then the NSIS installer: python build.py"""
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -30,4 +31,13 @@ CMD = [
     "flatten_files.pyw",
 ]
 
-sys.exit(subprocess.call(CMD, cwd=Path(__file__).parent))
+HERE = Path(__file__).parent
+
+rc = subprocess.call(CMD, cwd=HERE)
+if rc:
+    sys.exit(rc)
+
+makensis = shutil.which("makensis") or r"C:\Program Files (x86)\NSIS\makensis.exe"
+if Path(makensis).exists():
+    sys.exit(subprocess.call([makensis, "installer.nsi"], cwd=HERE))
+print("makensis not found; skipping installer (install NSIS to build it)")
